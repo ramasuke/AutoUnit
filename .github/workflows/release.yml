@@ -1,7 +1,7 @@
 name: Release
 
-# v0.1.0 のようなタグを push すると、nupkg を作って GitHub のリリースに載せる。
-# nuget.org への公開は、ここでは行わない。
+# v0.1.0 のようなタグを push すると、nupkg を作って GitHub のリリースに載せ、
+# secret NUGET_API_KEY があれば nuget.org にも出す。
 on:
   push:
     tags: ['v*']
@@ -39,3 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+      # リポジトリの secret NUGET_API_KEY があるときだけ、nuget.org に出す。
+      - name: Publish to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "${NUGET_API_KEY}" ]; then
+            echo "::warning::NUGET_API_KEY is not set. Skipped publishing to nuget.org."
+            exit 0
+          fi
+          dotnet nuget push "dist/AutoUnit.${VERSION}.nupkg" --api-key "${NUGET_API_KEY}" --source https://api.nuget.org/v3/index.json --skip-duplicate

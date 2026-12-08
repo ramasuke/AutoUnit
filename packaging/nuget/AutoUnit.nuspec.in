@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>AutoUnit</id>
+    <version>@PROJECT_VERSION@</version>
+    <authors>ramasuke</authors>
+    <description>Header-only C++20 strong typedefs. One line (AUTO_UNIT(Hp, int, Additive | Comparable);) makes a single-value wrapper type with the operators, std::hash and std::formatter you pick.</description>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <projectUrl>@AUTO_UNIT_URL@</projectUrl>
+    <repository type="git" url="@AUTO_UNIT_URL@.git"@AUTO_UNIT_NUSPEC_COMMIT@ />
+    <readme>README.md</readme>
+    <copyright>Copyright (c) 2026 ramasuke</copyright>
+    <releaseNotes>@AUTO_UNIT_URL@/releases/tag/v@PROJECT_VERSION@</releaseNotes>
+    <tags>native C++ cpp header-only strong-typedef value-object unit</tags>
+  </metadata>
+</package>

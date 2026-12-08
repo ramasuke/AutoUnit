@@ -34,3 +34,41 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+
+  # NuGet のパッケージを作り、何も知らない vcxproj に入れてビルドする。
+  nuget:
+    name: nuget package (windows-2022)
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build the package
+        run: |
+          cmake --preset package
+          cmake --build --preset package
+      - name: Prepare the sample
+        working-directory: tests/install/nuget
+        run: |
+          version=$(grep -m1 '^CMAKE_PROJECT_VERSION:' ../../../build/package/CMakeCache.txt | cut -d= -f2)
+          feed=$(cygpath -m "${GITHUB_WORKSPACE}/build/package/nuget")
+          echo "version=${version} feed=${feed}"
+          sed -i "s/@VERSION@/${version}/g" game.vcxproj packages.config
+          sed -i "s|https://api.nuget.org/v3/index.json|${feed}|" nuget.config
+      # bash からは msbuild が見つからないので、PowerShell から呼ぶ。
+      - name: Build the sample
+        working-directory: tests/install/nuget
+        shell: pwsh
+        run: |
+          msbuild game.vcxproj -t:Restore -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild game.vcxproj -p:Configuration=Release -p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./x64/Release/game.exe
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: build/package/nuget/*.nupkg

@@ -9,20 +9,15 @@ FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
 add_executable(auto_unit_tests
-	marker_test.cc)
+	format_test.cc
+	marker_test.cc
+	operators_test.cc)
 target_include_directories(auto_unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(auto_unit_tests PRIVATE auto_unit::auto_unit GTest::gtest_main)
 gtest_discover_tests(auto_unit_tests)
 
-add_executable(auto_unit_gen_tests
-	gen/options_test.cc)
-target_link_libraries(auto_unit_gen_tests PRIVATE auto_unit_gen_lib GTest::gtest_main)
-gtest_discover_tests(auto_unit_gen_tests)
-
-foreach(target auto_unit_tests auto_unit_gen_tests)
-	if(MSVC)
-		target_compile_options(${target} PRIVATE /W4 /WX /utf-8 /permissive-)
-	else()
-		target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-	endif()
-endforeach()
+if(MSVC)
+	target_compile_options(auto_unit_tests PRIVATE /W4 /WX /utf-8 /permissive-)
+else()
+	target_compile_options(auto_unit_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()

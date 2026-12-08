@@ -1,0 +1,41 @@
+name: Install
+
+# nuget.org に公開したものを、何もない VM に README の手順のまま入れてビルドする。
+# 公開は手で行うので、リリースと同時には走らせず、手で動かす。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to install (without the v)
+        required: true
+        default: 0.1.0
+
+env:
+  VERSION: ${{ github.event.inputs.version }}
+
+jobs:
+  nuget:
+    name: nuget (windows-2022)
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tests/install
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Prepare the sample
+        working-directory: tests/install/nuget
+        run: sed -i "s/@VERSION@/${VERSION}/g" game.vcxproj packages.config
+      # bash からは msbuild が見つからないので、PowerShell から呼ぶ。
+      - name: Build the sample
+        working-directory: tests/install/nuget
+        shell: pwsh
+        run: |
+          msbuild game.vcxproj -t:Restore -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild game.vcxproj -p:Configuration=Release -p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./x64/Release/game.exe
+          exit $LASTEXITCODE

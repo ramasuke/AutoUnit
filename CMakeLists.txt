@@ -10,7 +10,7 @@ foreach(part MAJOR MINOR PATCH)
 endforeach()
 
 option(AUTO_UNIT_BUILD_TESTS "Build the AutoUnit tests" ${PROJECT_IS_TOP_LEVEL})
-option(AUTO_UNIT_BUILD_GENERATOR "Build auto_unit_gen" ON)
+option(AUTO_UNIT_BUILD_NUGET "Build the NuGet package" OFF)
 
 add_library(auto_unit INTERFACE)
 add_library(auto_unit::auto_unit ALIAS auto_unit)
@@ -19,8 +19,8 @@ target_include_directories(auto_unit INTERFACE
 	$<INSTALL_INTERFACE:include>)
 target_compile_features(auto_unit INTERFACE cxx_std_20)
 
-if(AUTO_UNIT_BUILD_GENERATOR OR AUTO_UNIT_BUILD_TESTS)
-	add_subdirectory(tools)
+if(AUTO_UNIT_BUILD_NUGET)
+	add_subdirectory(packaging)
 endif()
 
 if(AUTO_UNIT_BUILD_TESTS)

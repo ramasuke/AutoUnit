@@ -1,13 +1,14 @@
 name: Release
 
 # v0.1.0 のようなタグを push すると、nupkg を作って GitHub のリリースに載せ、
-# secret NUGET_API_KEY があれば nuget.org にも出す。
+# nuget.org にも出す。
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
+  id-token: write  # nuget.org の Trusted Publishing
 
 jobs:
   release:
@@ -39,13 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes --verify-tag
-      # リポジトリの secret NUGET_API_KEY があるときだけ、nuget.org に出す。
+      # nuget.org に出す。API キーは持たない。nuget.org の Trusted Publishing に
+      # このリポジトリの release.yml を登録してあり、その場かぎりのキーを受け取る。
+      - name: Sign in to nuget.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: NiceBody
       - name: Publish to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "${NUGET_API_KEY}" ]; then
-            echo "::warning::NUGET_API_KEY is not set. Skipped publishing to nuget.org."
-            exit 0
-          fi
-          dotnet nuget push "dist/AutoUnit.${VERSION}.nupkg" --api-key "${NUGET_API_KEY}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "dist/AutoUnit.${VERSION}.nupkg" --api-key "${NUGET_API_KEY}" --source https://api.nuget.org/v3/index.json --skip-duplicate

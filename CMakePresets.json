@@ -18,6 +18,14 @@
 			"cacheVariables": {
 				"CMAKE_BUILD_TYPE": "Release"
 			}
+		},
+		{
+			"name": "package",
+			"displayName": "NuGet package",
+			"inherits": "release",
+			"cacheVariables": {
+				"AUTO_UNIT_BUILD_NUGET": "ON"
+			}
 		}
 	],
 	"buildPresets": [
@@ -28,6 +36,10 @@
 		{
 			"name": "release",
 			"configurePreset": "release"
+		},
+		{
+			"name": "package",
+			"configurePreset": "package"
 		}
 	]
 }
